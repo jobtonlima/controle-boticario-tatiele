@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#fdf3f5" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Controle Tatiele" />
+<link rel="icon" href="data:," />
+<title>Controle O Boticário — Tatiele Alencar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf3f5; --bg2:#fbe9ee; --card:#ffffff; --ink:#40232c; --muted:#8a6470;
+    --rose:#c94f72; --rose-deep:#a83a5c; --rose-soft:#fbe3ea; --rose-line:#f3ccd8;
+    --gold:#b8862f; --gold-soft:#f7ecd4; --gold-line:#e8d3a3;
+    --green:#2e7d52; --green-soft:#e2f2e7;
+    --amber:#9a6a12; --amber-soft:#fdf0d3;
+    --red:#b3372f; --red-soft:#fbe3e0;
+    --shadow:0 10px 28px rgba(168,58,92,.10), 0 2px 6px rgba(168,58,92,.06);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(560px 300px at 110% -60px, rgba(232,211,163,.55), transparent 65%),
+      radial-gradient(520px 320px at -120px 120px, rgba(243,204,216,.65), transparent 65%),
+      linear-gradient(180deg,var(--bg),#fff8f9 340px);
+    color:var(--ink);
+    font-family:"Nunito Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.45;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--rose-deep)}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* ---------- header ---------- */
+  header{padding:calc(14px + env(safe-area-inset-top,0px)) 0 4px;text-align:center}
+  .crown{width:34px;height:24px;margin:0 auto 2px;display:block}
+  h1{font-family:"Marcellus",serif;font-weight:400;font-size:27px;letter-spacing:.02em;margin:0;color:var(--rose-deep)}
+  .subtitle{margin:2px 0 0;color:var(--gold);font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:11px}
+  .rule{display:flex;align-items:center;gap:10px;max-width:280px;margin:12px auto 2px}
+  .rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold-line))}
+  .rule::after{background:linear-gradient(90deg,var(--gold-line),transparent)}
+  .rule span{width:7px;height:7px;transform:rotate(45deg);background:var(--gold);border-radius:1px}
+
+  main{padding-top:14px}
+  .view{display:none}
+  .view.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view.active{animation:none} html{scroll-behavior:auto}}
+  h2.section{font-family:"Marcellus",serif;font-weight:400;font-size:21px;margin:22px 2px 10px;color:var(--rose-deep)}
+  h2.section:first-child{margin-top:4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 2px 12px}
+
+  /* ---------- cards & stats ---------- */
+  .card{background:var(--card);border:1px solid var(--rose-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .hero{
+    border-radius:22px;padding:20px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#d96a8c 0%,#b83f66 58%,#9c3357 100%);
+    box-shadow:0 16px 34px rgba(168,58,92,.28);
+  }
+  .hero::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;
+    border:1.5px solid rgba(247,236,212,.55);box-shadow:0 0 0 14px rgba(247,236,212,.10),0 0 0 30px rgba(247,236,212,.06)}
+  .hero .label{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fbe3ea}
+  .hero .amount{font-family:"Marcellus",serif;font-size:42px;line-height:1.1;margin:4px 0 2px}
+  .hero .sub{font-size:14px;color:#fbd9e3;position:relative;z-index:1}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .stat{background:var(--card);border:1px solid var(--rose-line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+  .stat .label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .stat .value{font-size:23px;font-weight:900;margin-top:3px}
+  .stat .note{font-size:13px;color:var(--muted)}
+  .stat.danger .value{color:var(--red)}
+  .stat.good .value{color:var(--green)}
+  .stat.gold .value{color:var(--gold)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 18px;border-radius:999px;border:1px solid transparent;
+    font-weight:800;font-size:15.5px;text-decoration:none;text-align:center;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,#d96a8c,#b83f66);color:#fff;box-shadow:0 8px 20px rgba(184,63,102,.30)}
+  .btn-gold{background:linear-gradient(135deg,#d9ab4e,#b8862f);color:#fff;box-shadow:0 8px 20px rgba(184,134,47,.28)}
+  .btn-soft{background:var(--rose-soft);color:var(--rose-deep);border-color:var(--rose-line)}
+  .btn-outline{background:#fff;color:var(--rose-deep);border-color:var(--rose-line)}
+  .btn-whats{background:#e7f6ec;color:#1d6b3c;border-color:#bfe6cc}
+  .btn-danger{background:var(--red-soft);color:var(--red);border-color:#f2c4c0}
+  .btn-block{width:100%}
+  .btn-small{min-height:42px;padding:9px 14px;font-size:14.5px}
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .icon-btn{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid var(--rose-line);
+    background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:19px;color:var(--rose-deep)
+  }
+
+  /* ---------- lists ---------- */
+  .list{display:flex;flex-direction:column;gap:12px}
+  .row-card{
+    width:100%;text-align:left;background:var(--card);border:1px solid var(--rose-line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 16px;display:block
+  }
+  .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .row-name{font-weight:900;font-size:17px;overflow-wrap:anywhere}
+  .row-sub{color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+  .row-amount{text-align:right;flex:0 0 auto}
+  .row-amount .big{font-weight:900;font-size:18px}
+  .row-amount .small{font-size:12.5px;color:var(--muted);font-weight:700}
+  .avatar{
+    width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--rose-soft),var(--gold-soft));color:var(--rose-deep);
+    font-family:"Marcellus",serif;font-size:19px;border:1px solid var(--gold-line)
+  }
+  .flex{display:flex;align-items:center;gap:12px}
+  .grow{flex:1;min-width:0}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:900;white-space:nowrap}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .badge-pago{background:var(--green-soft);color:var(--green)}
+  .badge-parcial{background:var(--amber-soft);color:var(--amber)}
+  .badge-pendente{background:var(--rose-soft);color:var(--rose-deep)}
+  .badge-vencido{background:var(--red-soft);color:var(--red)}
+  .badge-cancelado{background:#eee7e9;color:#7d6a70}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:12.5px;font-weight:800}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:13.5px;color:var(--muted)}
+  .meta b{color:var(--ink)}
+  .progress{height:8px;border-radius:99px;background:var(--rose-soft);overflow:hidden;margin-top:11px}
+  .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9ab4e,#c94f72)}
+  .empty{text-align:center;padding:34px 20px}
+  .empty .flower{font-size:34px;color:var(--rose)}
+  .empty h3{font-family:"Marcellus",serif;font-weight:400;font-size:20px;margin:8px 0 4px;color:var(--rose-deep)}
+  .empty p{color:var(--muted);margin:0 auto 16px;max-width:340px}
+
+  /* ---------- search & filters ---------- */
+  .search{position:relative;margin-bottom:12px}
+  .search input{
+    width:100%;min-height:50px;border-radius:999px;border:1px solid var(--rose-line);background:#fff;
+    padding:12px 18px 12px 44px;font-size:16px;box-shadow:var(--shadow);outline:none
+  }
+  .search input:focus{border-color:var(--rose)}
+  .search .lens{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px;pointer-events:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{
+    min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--rose-line);
+    background:#fff;font-weight:800;font-size:14.5px;color:var(--muted)
+  }
+  .chip.on{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+
+  /* ---------- bottom nav & fab ---------- */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,251,252,.94);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--rose-line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .tabs-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tab{
+    background:none;border:none;padding:9px 4px 8px;min-height:60px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:800
+  }
+  .tab svg{width:23px;height:23px}
+  .tab.on{color:var(--rose-deep)}
+  .fab{
+    position:fixed;right:18px;z-index:41;border:none;border-radius:999px;color:#fff;
+    min-height:56px;padding:15px 20px;font-weight:900;font-size:16px;
+    background:linear-gradient(135deg,#d96a8c,#b83f66);box-shadow:0 14px 30px rgba(184,63,102,.42);
+    bottom:calc(78px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .fab:active{transform:scale(.97)}
+
+  /* ---------- sheets / forms ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(64,35,44,.48);
+    display:none;align-items:flex-end;justify-content:center
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:#fffdfd;width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+    border-radius:24px 24px 0 0;padding:10px 20px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    animation:up .22s ease;-webkit-overflow-scrolling:touch
+  }
+  @keyframes up{from{transform:translateY(26px)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+  .grab{width:44px;height:5px;border-radius:99px;background:var(--rose-line);margin:4px auto 12px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .sheet h3{font-family:"Marcellus",serif;font-weight:400;font-size:23px;margin:0;color:var(--rose-deep)}
+  .sheet .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  form .field{margin-top:15px}
+  label.lbl{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+  label.lbl .opt{color:var(--muted);font-weight:600}
+  .input,select.input,textarea.input{
+    width:100%;min-height:52px;border:1px solid var(--rose-line);border-radius:14px;background:#fff;
+    padding:13px 14px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none
+  }
+  textarea.input{min-height:74px;resize:vertical}
+  .input:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
+  select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a83a5c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    min-height:52px;border-radius:14px;border:1px solid var(--rose-line);background:#fff;
+    font-weight:800;color:var(--muted);padding:10px
+  }
+  .seg button.on{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-deep)}
+  .seg.methods{grid-template-columns:repeat(4,1fr)}
+  .seg.methods button{min-height:48px;padding:8px 2px;font-size:14px}
+  .form-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .error{display:none;background:var(--red-soft);color:var(--red);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;margin-top:14px}
+  .error.show{display:block}
+  .money-wrap{position:relative}
+  .money-wrap .prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted);pointer-events:none}
+  .money-wrap .input{padding-left:44px;font-weight:800}
+
+  /* ---------- detail ---------- */
+  .detail-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .detail-amounts .box{background:var(--bg);border:1px solid var(--rose-line);border-radius:14px;padding:11px 8px;text-align:center}
+  .detail-amounts .k{font-size:11.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .detail-amounts .v{font-weight:900;font-size:16.5px;margin-top:2px}
+  .pay-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #f7e3ea}
+  .pay-row:last-child{border-bottom:none}
+  .actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .danger-zone{margin-top:22px;padding-top:16px;border-top:1px dashed var(--rose-line)}
+
+  /* ---------- backup ---------- */
+  .warn{background:var(--amber-soft);border:1px solid var(--gold-line);border-radius:var(--radius);padding:15px 16px;font-size:15px}
+  .warn b{color:var(--amber)}
+  ol.steps{margin:8px 0 0;padding-left:22px}
+  ol.steps li{margin:7px 0}
+  .stack{display:flex;flex-direction:column;gap:12px}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);z-index:90;opacity:0;pointer-events:none;
+    bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;font-size:15px;
+    box-shadow:0 14px 30px rgba(0,0,0,.25);transition:.25s;max-width:calc(100vw - 32px);text-align:center
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .back-btn{background:none;border:none;color:var(--rose-deep);font-weight:900;font-size:16px;min-height:44px;padding:8px 4px;margin-left:-4px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (min-width:700px){
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .sheet{border-radius:24px;margin-bottom:24px}
+    .overlay{align-items:center;padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <svg class="crown" viewBox="0 0 48 34" aria-hidden="true"><path d="M4 28 L8 10 L17 20 L24 5 L31 20 L40 10 L44 28 Z" fill="none" stroke="#b8862f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="8" cy="7" r="2.6" fill="#c94f72"/><circle cx="24" cy="3.5" r="2.6" fill="#c94f72"/><circle cx="40" cy="7" r="2.6" fill="#c94f72"/><path d="M6 31.5 H42" stroke="#b8862f" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <h1>Controle O Boticário</h1>
+  <p class="subtitle">Tatiele Alencar</p>
+  <div class="rule" aria-hidden="true"><span></span></div>
+</header>
+
+<main class="wrap">
+  <!-- RESUMO -->
+  <section class="view" id="view-resumo" aria-label="Resumo"></section>
+  <!-- PEDIDOS -->
+  <section class="view" id="view-pedidos" aria-label="Pedidos"></section>
+  <!-- CLIENTES -->
+  <section class="view" id="view-clientes" aria-label="Clientes"></section>
+  <!-- BACKUP -->
+  <section class="view" id="view-backup" aria-label="Backup"></section>
+</main>
+
+<button class="fab" id="fab" type="button">+ Novo pedido</button>
+
+<nav class="tabs" aria-label="Navegação principal">
+  <div class="tabs-inner">
+    <button class="tab" data-tab="resumo" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+      Resumo
+    </button>
+    <button class="tab" data-tab="pedidos" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+      Pedidos
+    </button>
+    <button class="tab" data-tab="clientes" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>
+      Clientes
+    </button>
+    <button class="tab" data-tab="backup" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Backup
+    </button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input class="sr" type="file" id="import-file" accept="application/json,.json" aria-label="Arquivo de backup" />
+
+<script>
+(function(){
+"use strict";
+var KEY = "tatiele-boticario-controle-v1";
+var state = load();
+var tab = "resumo";
+var orderFilter = "todos";
+var orderSearch = "";
+var clientSearch = "";
+var selectedClientId = null;
+var pendingImport = null;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var d = JSON.parse(raw); if(d && Array.isArray(d.clients) && Array.isArray(d.orders)) return d; }
+  }catch(e){}
+  return { version:1, clients:[], orders:[] };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast("Não consegui salvar neste aparelho. Faça um backup."); }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,9); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function brl(cents){ return (cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function pad(n){ return (n<10?"0":"")+n; }
+function fmtDate(s){
+  if(!s) return "—";
+  var p=s.split("-"); if(p.length!==3) return s;
+  return p[2]+"/"+p[1]+"/"+p[0];
+}
+function monthName(){
+  var names=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  return names[new Date().getMonth()];
+}
+function parseMoney(str){
+  if(str==null) return null;
+  var s=String(str).replace(/[^\d.,]/g,"").trim();
+  if(!s) return null;
+  if(s.indexOf(",")>-1){ s=s.replace(/\./g,"").replace(",","."); }
+  else if((s.match(/\./g)||[]).length>1){ s=s.replace(/\./g,""); }
+  var v=parseFloat(s);
+  if(isNaN(v)||v<0) return null;
+  return Math.round(v*100);
+}
+function moneyInputValue(cents){ return (cents/100).toFixed(2).replace(".",","); }
+
+/* ---------- derived ---------- */
+function clientById(id){ for(var i=0;i<state.clients.length;i++) if(state.clients[i].id===id) return state.clients[i]; return null; }
+function orderById(id){ for(var i=0;i<state.orders.length;i++) if(state.orders[i].id===id) return state.orders[i]; return null; }
+function paidOf(o){ return o.payments.reduce(function(a,p){return a+p.amountCents;},0); }
+function remainingOf(o){ return Math.max(0, o.totalCents - paidOf(o)); }
+function isOpen(o){ return o.deliveryStatus!=="cancelado" && remainingOf(o)>0; }
+function isOverdue(o){ return isOpen(o) && o.dueDate && o.dueDate < todayStr(); }
+function badgeOf(o){
+  if(o.deliveryStatus==="cancelado") return {cls:"badge-cancelado",label:"Cancelado"};
+  if(remainingOf(o)===0) return {cls:"badge-pago",label:"Pago"};
+  if(isOverdue(o)) return {cls:"badge-vencido",label:"Vencido"};
+  if(paidOf(o)>0) return {cls:"badge-parcial",label:"Parcial"};
+  return {cls:"badge-pendente",label:"Pendente"};
+}
+var DELIVERY = { novo:"Novo", aguardando:"Aguardando chegar", pronto:"Pronto para entregar", entregue:"Entregue", cancelado:"Cancelado" };
+var METHODS = { pix:"Pix", dinheiro:"Dinheiro", cartao:"Cartão", outro:"Outro" };
+function clientStats(id){
+  var total=0, paid=0, saldo=0, lastPay=null, count=0, open=0;
+  state.orders.forEach(function(o){
+    if(o.clientId!==id || o.deliveryStatus==="cancelado") return;
+    count++; total+=o.totalCents; paid+=paidOf(o); saldo+=remainingOf(o);
+    if(isOpen(o)) open++;
+    o.payments.forEach(function(p){ if(!lastPay || p.date>lastPay) lastPay=p.date; });
+  });
+  return {total:total,paid:paid,saldo:saldo,lastPay:lastPay,count:count,open:open};
+}
+function initials(name){
+  var parts=String(name||"?").trim().split(/\s+/);
+  return ((parts[0]||"?")[0] + (parts.length>1?parts[parts.length-1][0]:"")).toUpperCase();
+}
+function whatsLink(client, order){
+  if(!client || !client.whatsapp) return null;
+  var digits=String(client.whatsapp).replace(/\D/g,"");
+  if(digits.length===10||digits.length===11) digits="55"+digits;
+  if(digits.length<12) return null;
+  var first=String(client.name||"").trim().split(/\s+/)[0];
+  var msg;
+  if(order){
+    msg="Oi, "+first+"! Tudo bem? 💖 Passando para lembrar do seu pedido ("+order.items+") no valor de "+brl(order.totalCents)+".";
+    if(paidOf(order)>0) msg+=" Você já pagou "+brl(paidOf(order))+" e falta "+brl(remainingOf(order))+".";
+    else msg+=" Falta o pagamento de "+brl(remainingOf(order))+".";
+    if(order.dueDate) msg+=" Combinamos para "+fmtDate(order.dueDate)+", tá? Qualquer dúvida me chama. Obrigada! — Tatiele";
+  }else{
+    var st=clientStats(client.id);
+    msg="Oi, "+first+"! Tudo bem? 💖 Passando para lembrar que ficou um saldo de "+brl(st.saldo)+" dos seus pedidos comigo. Quando puder, me chama para combinarmos o pagamento. Obrigada! — Tatiele";
+  }
+  return "https://wa.me/"+digits+"?text="+encodeURIComponent(msg);
+}
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+
+/* ---------- sheets ---------- */
+var overlay=document.getElementById("overlay"), sheet=document.getElementById("sheet");
+function openSheet(html){
+  sheet.innerHTML='<div class="grab"></div>'+html;
+  overlay.classList.add("open");
+  sheet.scrollTop=0;
+  document.body.style.overflow="hidden";
+}
+function closeSheet(){
+  overlay.classList.remove("open");
+  sheet.innerHTML="";
+  document.body.style.overflow="";
+}
+overlay.addEventListener("click",function(e){ if(e.target===overlay) closeSheet(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeSheet(); });
+function sheetHead(title, sub){
+  return '<div class="sheet-head"><div><h3>'+esc(title)+'</h3>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+
+    '<button class="icon-btn" type="button" data-close aria-label="Fechar">✕</button></div>';
+}
+sheet.addEventListener("click",function(e){
+  var c=e.target.closest("[data-close]"); if(c) closeSheet();
+});
+function confirmSheet(title, text, confirmLabel, onConfirm){
+  openSheet(sheetHead(title)+
+    '<p style="margin:6px 0 0;color:var(--muted)">'+esc(text)+'</p>'+
+    '<div class="form-actions">'+
+      '<button class="btn btn-danger btn-block" type="button" id="confirm-yes">'+esc(confirmLabel)+'</button>'+
+      '<button class="btn btn-outline btn-block" type="button" data-close>Voltar</button>'+
+    '</div>');
+  document.getElementById("confirm-yes").addEventListener("click",function(){ closeSheet(); onConfirm(); });
+}
+
+/* ---------- render: resumo ---------- */
+function renderResumo(){
+  var el=document.getElementById("view-resumo");
+  var totalReceber=0, vencido=0, aberto=0, recebidoMes=0;
+  var ym=todayStr().slice(0,7);
+  state.orders.forEach(function(o){
+    if(o.deliveryStatus==="cancelado") return;
+    totalReceber+=remainingOf(o);
+    if(isOverdue(o)) vencido+=remainingOf(o);
+    if(isOpen(o)) aberto++;
+    o.payments.forEach(function(p){ if(p.date && p.date.slice(0,7)===ym) recebidoMes+=p.amountCents; });
+  });
+  var devedoras=state.clients.map(function(c){ return {c:c, st:clientStats(c.id)}; })
+    .filter(function(x){ return x.st.saldo>0; })
+    .sort(function(a,b){ return b.st.saldo-a.st.saldo; });
+
+  var html='';
+  html+='<div class="hero"><div class="label">Total a receber</div>'+
+    '<div class="amount">'+brl(totalReceber)+'</div>'+
+    '<div class="sub">'+(aberto===0?"Nenhum pedido em aberto. Tudo em dia! 💖":
+      aberto+(aberto===1?" pedido em aberto":" pedidos em aberto")+" · "+devedoras.length+(devedoras.length===1?" cliente devendo":" clientes devendo"))+'</div></div>';
+
+  html+='<div class="grid">'+
+    '<div class="stat danger"><div class="label">Vencido</div><div class="value">'+brl(vencido)+'</div><div class="note">passou da data combinada</div></div>'+
+    '<div class="stat gold"><div class="label">A vencer</div><div class="value">'+brl(Math.max(0,totalReceber-vencido))+'</div><div class="note">dentro do prazo</div></div>'+
+    '<div class="stat good"><div class="label">Recebido em '+monthName()+'</div><div class="value">'+brl(recebidoMes)+'</div><div class="note">pagamentos do mês</div></div>'+
+    '<div class="stat"><div class="label">Pedidos em aberto</div><div class="value">'+aberto+'</div><div class="note">aguardando pagamento</div></div>'+
+  '</div>';
+
+  html+='<div class="quick">'+
+    '<button class="btn btn-primary" type="button" data-act="new-order">+ Novo pedido</button>'+
+    '<button class="btn btn-soft" type="button" data-act="new-client">+ Nova cliente</button>'+
+  '</div>';
+
+  html+='<h2 class="section">Quem está devendo</h2>';
+  if(devedoras.length===0){
+    html+='<div class="card empty"><div class="flower">✿</div>'+
+      (state.orders.length===0
+        ? '<h3>Comece cadastrando o primeiro pedido</h3><p>Anote a cliente, o produto, o valor e a data combinada para pagar. O controle calcula sozinho quem já pagou e quem ainda deve.</p><button class="btn btn-primary" type="button" data-act="new-order">Cadastrar primeiro pedido</button>'
+        : '<h3>Ninguém devendo</h3><p>Todas as clientes estão com os pagamentos em dia. 💖</p>')+
+      '</div>';
+  }else{
+    html+='<div class="list">'+devedoras.map(function(x){
+      return '<button class="row-card" type="button" data-client="'+x.c.id+'"><span class="flex">'+
+        '<span class="avatar">'+esc(initials(x.c.name))+'</span>'+
+        '<span class="grow"><span class="row-name">'+esc(x.c.name)+'</span>'+
+        '<span class="row-sub" style="display:block">'+x.st.open+(x.st.open===1?" pedido em aberto":" pedidos em aberto")+
+        (x.st.lastPay?" · último pagamento em "+fmtDate(x.st.lastPay):" · ainda não pagou nada")+'</span></span>'+
+        '<span class="row-amount"><span class="big">'+brl(x.st.saldo)+'</span><span class="small" style="display:block">a receber</span></span>'+
+      '</span></button>';
+    }).join("")+'</div>';
+  }
+  el.innerHTML=html;
+}
+
+/* ---------- render: pedidos ---------- */
+function orderCard(o){
+  var c=clientById(o.clientId);
+  var b=badgeOf(o);
+  var pct=o.totalCents>0?Math.min(100,Math.round(paidOf(o)/o.totalCents*100)):100;
+  return '<button class="row-card" type="button" data-order="'+o.id+'">'+
+    '<span class="row-top"><span class="grow"><span class="row-name">'+esc(c?c.name:"Cliente removida")+'</span>'+
+    '<span class="row-sub" style="display:block">'+esc(o.items)+'</span></span>'+
+    '<span class="badge '+b.cls+'">'+b.label+'</span></span>'+
+    '<span class="meta"><span>Total <b>'+brl(o.totalCents)+'</b></span>'+
+    '<span>Pago <b>'+brl(paidOf(o))+'</b></span>'+
+    (remainingOf(o)>0&&o.deliveryStatus!=="cancelado"?'<span>Falta <b>'+brl(remainingOf(o))+'</b></span>':'')+
+    '<span class="tag">'+(o.type==="encomenda"?"Encomenda":"Pronta entrega")+'</span>'+
+    '<span>'+esc(DELIVERY[o.deliveryStatus]||o.deliveryStatus)+'</span>'+
+    (o.dueDate?'<span>Pagar até <b>'+fmtDate(o.dueDate)+'</b></span>':'')+
+    '</span>'+
+    (o.deliveryStatus!=="cancelado"?'<span class="progress" style="display:block"><i style="width:'+pct+'%"></i></span>':'')+
+  '</button>';
+}
+function renderPedidos(){
+  var el=document.getElementById("view-pedidos");
+  var q=orderSearch.trim().toLowerCase();
+  var list=state.orders.filter(function(o){
+    if(orderFilter==="devendo" && !isOpen(o)) return false;
+    if(orderFilter==="vencidos" && !isOverdue(o)) return false;
+    if(orderFilter==="pagos" && !(o.deliveryStatus!=="cancelado"&&remainingOf(o)===0)) return false;
+    if(q){
+      var c=clientById(o.clientId);
+      var hay=((c?c.name:"")+" "+o.items).toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    var rank=function(o){ return isOverdue(o)?0:(isOpen(o)?1:(o.deliveryStatus==="cancelado"?3:2)); };
+    if(rank(a)!==rank(b)) return rank(a)-rank(b);
+    if(isOpen(a)&&isOpen(b)) return (a.dueDate||"9999")<(b.dueDate||"9999")?-1:1;
+    return (b.orderDate||"")<(a.orderDate||"")?-1:1;
+  });
+
+  var counts={
+    todos:state.orders.length,
+    devendo:state.orders.filter(isOpen).length,
+    vencidos:state.orders.filter(isOverdue).length,
+    pagos:state.orders.filter(function(o){return o.deliveryStatus!=="cancelado"&&remainingOf(o)===0;}).length
+  };
+  var chips=[["todos","Todos"],["devendo","Devendo"],["vencidos","Vencidos"],["pagos","Pagos"]].map(function(f){
+    return '<button class="chip'+(orderFilter===f[0]?" on":"")+'" type="button" data-filter="'+f[0]+'">'+f[1]+' ('+counts[f[0]]+')</button>';
+  }).join("");
+
+  var html='<h2 class="section">Pedidos</h2>'+
+    '<div class="search"><span class="lens">⌕</span><input id="order-search" type="search" placeholder="Buscar por cliente ou produto" value="'+esc(orderSearch)+'" aria-label="Buscar pedidos"></div>'+
+    '<div class="chips">'+chips+'</div>';
+
+  if(list.length===0){
+    html+='<div class="card empty"><div class="flower">✿</div>'+
+      (state.orders.length===0
+        ? '<h3>Nenhum pedido ainda</h3><p>Cadastre o primeiro pedido para acompanhar pagamentos e entregas.</p><button class="btn btn-primary" type="button" data-act="new-order">+ Novo pedido</button>'
+        : '<h3>Nada por aqui</h3><p>Nenhum pedido neste filtro ou busca.</p>')+
+      '</div>';
+  }else{
+    html+='<div class="list">'+list.map(orderCard).join("")+'</div>';
+  }
+  el.innerHTML=html;
+  var s=document.getElementById("order-search");
+  s.addEventListener("input",function(){
+    orderSearch=s.value;
+    var pos=s.selectionStart;
+    renderPedidos();
+    var s2=document.getElementById("order-search");
+    s2.focus(); try{s2.setSelectionRange(pos,pos);}catch(e){}
+  });
+}
+
+/* ---------- render: clientes ---------- */
+function renderClientes(){
+  var el=document.getElementById("view-clientes");
+  if(selectedClientId && clientById(selectedClientId)){ renderClientDetail(el); return; }
+  selectedClientId=null;
+  var q=clientSearch.trim().toLowerCase();
+  var rows=state.clients.map(function(c){ return {c:c, st:clientStats(c.id)}; })
+    .filter(function(x){ return !q || x.c.name.toLowerCase().indexOf(q)>-1; })
+    .sort(function(a,b){ return b.st.saldo-a.st.saldo || a.c.name.localeCompare(b.c.name,"pt-BR"); });
+
+  var html='<h2 class="section">Clientes</h2>'+
+    '<div class="search"><span class="lens">⌕</span><input id="client-search" type="search" placeholder="Buscar cliente" value="'+esc(clientSearch)+'" aria-label="Buscar cliente"></div>';
+  if(rows.length===0){
+    html+='<div class="card empty"><div class="flower">✿</div>'+
+      (state.clients.length===0
+        ? '<h3>Nenhuma cliente ainda</h3><p>Cadastre suas clientes para ver quanto cada uma comprou, já pagou e ainda deve.</p><button class="btn btn-primary" type="button" data-act="new-client">+ Nova cliente</button>'
+        : '<h3>Nenhuma cliente encontrada</h3><p>Tente outro nome na busca.</p>')+
+      '</div>';
+  }else{
+    html+='<div class="list">'+rows.map(function(x){
+      var devendo=x.st.saldo>0;
+      return '<button class="row-card" type="button" data-client="'+x.c.id+'"><span class="flex">'+
+        '<span class="avatar">'+esc(initials(x.c.name))+'</span>'+
+        '<span class="grow"><span class="row-name">'+esc(x.c.name)+'</span>'+
+        '<span class="row-sub" style="display:block">Comprou '+brl(x.st.total)+' · Pagou '+brl(x.st.paid)+
+        (x.st.lastPay?' · Último pagamento '+fmtDate(x.st.lastPay):'')+'</span></span>'+
+        '<span class="row-amount"><span class="big" style="color:'+(devendo?"var(--red)":"var(--green)")+'">'+(devendo?brl(x.st.saldo):"Em dia ✓")+'</span>'+
+        '<span class="small" style="display:block">'+(devendo?"a receber":"nada devendo")+'</span></span>'+
+      '</span></button>';
+    }).join("")+'</div>';
+  }
+  el.innerHTML=html;
+  var s=document.getElementById("client-search");
+  s.addEventListener("input",function(){
+    clientSearch=s.value;
+    var pos=s.selectionStart;
+    renderClientes();
+    var s2=document.getElementById("client-search");
+    if(s2){ s2.focus(); try{s2.setSelectionRange(pos,pos);}catch(e){} }
+  });
+}
+function renderClientDetail(el){
+  var c=clientById(selectedClientId);
+  var st=clientStats(c.id);
+  var orders=state.orders.filter(function(o){return o.clientId===c.id;})
+    .sort(function(a,b){ return (b.orderDate||"")<(a.orderDate||"")?-1:1; });
+  var payments=[];
+  orders.forEach(function(o){ o.payments.forEach(function(p){ payments.push({p:p,o:o}); }); });
+  payments.sort(function(a,b){ return b.p.date<a.p.date?-1:1; });
+  var link=whatsLink(c,null);
+
+  var html='<button class="back-btn" type="button" data-act="back-clients">‹ Clientes</button>'+
+    '<div class="card"><div class="flex"><span class="avatar" style="width:56px;height:56px;flex-basis:56px;font-size:23px">'+esc(initials(c.name))+'</span>'+
+    '<div class="grow"><div class="row-name" style="font-size:20px">'+esc(c.name)+'</div>'+
+    '<div class="row-sub">'+(c.whatsapp?esc(c.whatsapp):"Sem WhatsApp cadastrado")+'</div></div></div>'+
+    '<div class="detail-amounts">'+
+      '<div class="box"><div class="k">Comprou</div><div class="v">'+brl(st.total)+'</div></div>'+
+      '<div class="box"><div class="k">Já pagou</div><div class="v" style="color:var(--green)">'+brl(st.paid)+'</div></div>'+
+      '<div class="box"><div class="k">Deve</div><div class="v" style="color:'+(st.saldo>0?"var(--red)":"var(--green)")+'">'+brl(st.saldo)+'</div></div>'+
+    '</div>'+
+    '<div class="actions-grid">'+
+      (link&&st.saldo>0?'<a class="btn btn-whats" href="'+link+'" target="_blank" rel="noopener">Lembrar no WhatsApp</a>':'')+
+      '<button class="btn btn-primary" type="button" data-act="new-order-client" data-id="'+c.id+'">+ Novo pedido</button>'+
+      '<button class="btn btn-soft" type="button" data-act="edit-client" data-id="'+c.id+'">Editar cliente</button>'+
+      '<button class="btn btn-danger" type="button" data-act="delete-client" data-id="'+c.id+'">Excluir cliente</button>'+
+    '</div></div>';
+
+  html+='<h2 class="section">Pedidos dela</h2>';
+  html+= orders.length? '<div class="list">'+orders.map(orderCard).join("")+'</div>'
+    : '<div class="card empty"><p style="margin:0">Nenhum pedido cadastrado para ela ainda.</p></div>';
+
+  html+='<h2 class="section">Pagamentos recebidos</h2>';
+  if(payments.length===0){
+    html+='<div class="card empty"><p style="margin:0">Nenhum pagamento registrado ainda.</p></div>';
+  }else{
+    html+='<div class="card">'+payments.map(function(x){
+      return '<div class="pay-row"><div class="grow"><b>'+brl(x.p.amountCents)+'</b> · '+esc(METHODS[x.p.method]||x.p.method)+
+        '<div class="row-sub">'+fmtDate(x.p.date)+' · '+esc(x.o.items)+'</div></div></div>';
+    }).join("")+'</div>';
+  }
+  el.innerHTML=html;
+}
+
+/* ---------- render: backup ---------- */
+function renderBackup(){
+  var el=document.getElementById("view-backup");
+  el.innerHTML=
+    '<h2 class="section">Backup e segurança</h2>'+
+    '<div class="warn"><b>Atenção:</b> os dados deste controle ficam salvos <b>só neste iPhone, neste navegador</b>. '+
+    'Se os dados do Safari forem apagados, ou se trocar de aparelho, o controle some. Por isso, exporte o backup de vez em quando e guarde o arquivo (nos Arquivos, no WhatsApp para você mesma ou no e-mail).</div>'+
+    '<div class="stack" style="margin-top:14px">'+
+      '<div class="card"><b style="font-size:17px">Exportar backup</b>'+
+      '<p class="hint" style="margin:4px 0 12px">Baixa um arquivo com todas as clientes, pedidos e pagamentos ('+state.clients.length+(state.clients.length===1?' cliente':' clientes')+' · '+state.orders.length+(state.orders.length===1?' pedido':' pedidos')+').</p>'+
+      '<button class="btn btn-gold btn-block" type="button" data-act="export">Baixar arquivo de backup</button></div>'+
+      '<div class="card"><b style="font-size:17px">Importar backup</b>'+
+      '<p class="hint" style="margin:4px 0 12px">Restaura os dados de um arquivo de backup exportado antes. Os dados atuais serão substituídos.</p>'+
+      '<button class="btn btn-soft btn-block" type="button" data-act="import">Escolher arquivo de backup</button></div>'+
+      '<div class="card"><b style="font-size:17px">Colocar na tela inicial do iPhone</b>'+
+      '<ol class="steps"><li>Abra este controle no <b>Safari</b>.</li>'+
+      '<li>Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li>'+
+      '<li>Toque em <b>Adicionar à Tela de Início</b> e confirme.</li>'+
+      '<li>Pronto: ele vira um ícone no iPhone, como um aplicativo.</li></ol></div>'+
+    '</div>';
+}
+
+/* ---------- render all / tabs ---------- */
+function render(){
+  renderResumo(); renderPedidos(); renderClientes(); renderBackup();
+  ["resumo","pedidos","clientes","backup"].forEach(function(t){
+    document.getElementById("view-"+t).classList.toggle("active", t===tab);
+  });
+  document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.dataset.tab===tab); });
+  document.getElementById("fab").style.display = (tab==="backup") ? "none" : "block";
+}
+function goTab(t){ tab=t; render(); window.scrollTo({top:0}); }
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(b.dataset.tab==="clientes") selectedClientId=null;
+    goTab(b.dataset.tab);
+  });
+});
+document.getElementById("fab").addEventListener("click",function(){ orderForm(null,null); });
+
+document.querySelector("main").addEventListener("click",function(e){
+  var clientBtn=e.target.closest("[data-client]");
+  if(clientBtn){ selectedClientId=clientBtn.dataset.client; tab="clientes"; render(); window.scrollTo({top:0}); return; }
+  var orderBtn=e.target.closest("[data-order]");
+  if(orderBtn){ orderDetail(orderBtn.dataset.order); return; }
+  var chip=e.target.closest("[data-filter]");
+  if(chip){ orderFilter=chip.dataset.filter; renderPedidos(); return; }
+  var act=e.target.closest("[data-act]");
+  if(!act) return;
+  var a=act.dataset.act, id=act.dataset.id;
+  if(a==="new-order") orderForm(null,null);
+  else if(a==="new-order-client") orderForm(null,id);
+  else if(a==="new-client") clientForm(null);
+  else if(a==="edit-client") clientForm(clientById(id));
+  else if(a==="delete-client") deleteClient(id);
+  else if(a==="back-clients"){ selectedClientId=null; render(); window.scrollTo({top:0}); }
+  else if(a==="export") exportBackup();
+  else if(a==="import") document.getElementById("import-file").click();
+});
+
+/* ---------- client form ---------- */
+function clientForm(client){
+  var isEdit=!!client;
+  openSheet(sheetHead(isEdit?"Editar cliente":"Nova cliente")+
+    '<form id="client-form" novalidate>'+
+    '<div class="field"><label class="lbl" for="cf-name">Nome da cliente</label>'+
+    '<input class="input" id="cf-name" type="text" autocomplete="name" placeholder="Ex.: Maria Silva" value="'+esc(client?client.name:"")+'"></div>'+
+    '<div class="field"><label class="lbl" for="cf-whats">WhatsApp <span class="opt">(opcional, com DDD)</span></label>'+
+    '<input class="input" id="cf-whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex.: 91 99999-9999" value="'+esc(client?client.whatsapp||"":"")+'"></div>'+
+    '<div class="error" id="cf-error"></div>'+
+    '<div class="form-actions"><button class="btn btn-primary btn-block" type="submit">'+(isEdit?"Salvar alterações":"Cadastrar cliente")+'</button>'+
+    '<button class="btn btn-outline btn-block" type="button" data-close>Cancelar</button></div></form>');
+  document.getElementById("client-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var name=document.getElementById("cf-name").value.trim();
+    var whats=document.getElementById("cf-whats").value.trim();
+    var err=document.getElementById("cf-error");
+    if(!name){ err.textContent="Escreva o nome da cliente."; err.classList.add("show"); return; }
+    if(isEdit){ client.name=name; client.whatsapp=whats; toast("Cliente atualizada ✓"); }
+    else{ state.clients.push({id:uid(),name:name,whatsapp:whats,createdAt:todayStr()}); toast("Cliente cadastrada ✓"); }
+    save(); closeSheet(); render();
+  });
+}
+function deleteClient(id){
+  var c=clientById(id); if(!c) return;
+  var n=state.orders.filter(function(o){return o.clientId===id;}).length;
+  confirmSheet("Excluir "+c.name+"?",
+    n>0 ? "Ela tem "+n+(n===1?" pedido":" pedidos")+" cadastrado(s). Excluir a cliente apaga também os pedidos e pagamentos dela. Isso não tem volta."
+        : "A cliente será removida do controle. Isso não tem volta.",
+    "Excluir cliente",
+    function(){
+      state.clients=state.clients.filter(function(x){return x.id!==id;});
+      state.orders=state.orders.filter(function(o){return o.clientId!==id;});
+      if(selectedClientId===id) selectedClientId=null;
+      save(); render(); toast("Cliente excluída");
+    });
+}
+
+/* ---------- order form ---------- */
+function orderForm(order, presetClientId){
+  var isEdit=!!order;
+  var type=order?order.type:"pronta";
+  var clientOptions=state.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name,"pt-BR");})
+    .map(function(c){
+      var sel=(order&&order.clientId===c.id)||(!order&&presetClientId===c.id)?" selected":"";
+      return '<option value="'+c.id+'"'+sel+'>'+esc(c.name)+'</option>';
+    }).join("");
+  var deliveryOptions=Object.keys(DELIVERY).map(function(k){
+    return '<option value="'+k+'"'+(order&&order.deliveryStatus===k?" selected":"")+'>'+DELIVERY[k]+'</option>';
+  }).join("");
+
+  openSheet(sheetHead(isEdit?"Editar pedido":"Novo pedido", isEdit?"":"Anote a venda e a data combinada para pagar")+
+  '<form id="order-form" novalidate>'+
+    '<div class="field"><label class="lbl" for="of-client">Cliente</label>'+
+    '<select class="input" id="of-client">'+clientOptions+'<option value="__new"'+(state.clients.length===0?" selected":"")+'>＋ Cadastrar nova cliente…</option></select></div>'+
+    '<div id="of-new-client" style="display:none">'+
+      '<div class="field"><label class="lbl" for="of-new-name">Nome da nova cliente</label>'+
+      '<input class="input" id="of-new-name" type="text" placeholder="Ex.: Maria Silva"></div>'+
+      '<div class="field"><label class="lbl" for="of-new-whats">WhatsApp dela <span class="opt">(opcional, com DDD)</span></label>'+
+      '<input class="input" id="of-new-whats" type="tel" inputmode="tel" placeholder="Ex.: 91 99999-9999"></div>'+
+    '</div>'+
+    '<div class="field"><label class="lbl" for="of-items">Produto(s) do pedido</label>'+
+    '<textarea class="input" id="of-items" placeholder="Ex.: Perfume Floratta 75ml + creme corporal">'+esc(order?order.items:"")+'</textarea></div>'+
+    '<div class="field"><span class="lbl">Tipo do pedido</span><div class="seg" id="of-type">'+
+      '<button type="button" data-type="pronta" class="'+(type==="pronta"?"on":"")+'">Pronta entrega</button>'+
+      '<button type="button" data-type="encomenda" class="'+(type==="encomenda"?"on":"")+'">Encomenda</button>'+
+    '</div></div>'+
+    '<div class="field"><label class="lbl" for="of-total">Valor total do pedido</label>'+
+    '<div class="money-wrap"><span class="prefix">R$</span>'+
+    '<input class="input" id="of-total" type="text" inputmode="decimal" placeholder="0,00" value="'+(order?moneyInputValue(order.totalCents):"")+'"></div></div>'+
+    '<div class="two">'+
+      '<div class="field"><label class="lbl" for="of-date">Data do pedido</label>'+
+      '<input class="input" id="of-date" type="date" value="'+(order?order.orderDate:todayStr())+'"></div>'+
+      '<div class="field"><label class="lbl" for="of-due">Combinado pagar até</label>'+
+      '<input class="input" id="of-due" type="date" value="'+(order?order.dueDate||"":"")+'"></div>'+
+    '</div>'+
+    '<div class="field"><label class="lbl" for="of-delivery">Situação da entrega</label>'+
+    '<select class="input" id="of-delivery">'+deliveryOptions+'</select></div>'+
+    (isEdit?"":'<div class="field"><label class="lbl" for="of-signal">Já pagou algum sinal? <span class="opt">(se não, deixe vazio)</span></label>'+
+    '<div class="money-wrap"><span class="prefix">R$</span>'+
+    '<input class="input" id="of-signal" type="text" inputmode="decimal" placeholder="0,00"></div></div>')+
+    '<div class="field"><label class="lbl" for="of-notes">Observação <span class="opt">(opcional)</span></label>'+
+    '<input class="input" id="of-notes" type="text" placeholder="Ex.: entregar no salão dela" value="'+esc(order?order.notes||"":"")+'"></div>'+
+    '<div class="error" id="of-error"></div>'+
+    '<div class="form-actions"><button class="btn btn-primary btn-block" type="submit">'+(isEdit?"Salvar alterações":"Salvar pedido")+'</button>'+
+    '<button class="btn btn-outline btn-block" type="button" data-close>Cancelar</button></div>'+
+  '</form>');
+
+  var clientSel=document.getElementById("of-client");
+  var newBox=document.getElementById("of-new-client");
+  function syncNew(){ newBox.style.display = clientSel.value==="__new" ? "block" : "none"; }
+  clientSel.addEventListener("change",syncNew); syncNew();
+
+  document.getElementById("of-type").addEventListener("click",function(e){
+    var b=e.target.closest("[data-type]"); if(!b) return;
+    type=b.dataset.type;
+    this.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on",x===b); });
+  });
+
+  document.getElementById("order-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var err=document.getElementById("of-error");
+    function fail(m){ err.textContent=m; err.classList.add("show"); err.scrollIntoView({block:"center"}); }
+    var items=document.getElementById("of-items").value.trim();
+    var total=parseMoney(document.getElementById("of-total").value);
+    var orderDate=document.getElementById("of-date").value||todayStr();
+    var dueDate=document.getElementById("of-due").value||"";
+    var delivery=document.getElementById("of-delivery").value;
+    var notes=document.getElementById("of-notes").value.trim();
+    if(!items) return fail("Escreva o produto do pedido.");
+    if(total===null||total<=0) return fail("Informe o valor total do pedido.");
+
+    var clientId=clientSel.value;
+    if(clientId==="__new"){
+      var newName=document.getElementById("of-new-name").value.trim();
+      if(!newName) return fail("Escreva o nome da nova cliente.");
+      var nc={id:uid(),name:newName,whatsapp:document.getElementById("of-new-whats").value.trim(),createdAt:todayStr()};
+      state.clients.push(nc); clientId=nc.id;
+    }
+    if(isEdit){
+      if(total<paidOf(order)) return fail("O valor total não pode ser menor que o já pago ("+brl(paidOf(order))+"). Ajuste os pagamentos antes.");
+      order.clientId=clientId; order.items=items; order.type=type; order.totalCents=total;
+      order.orderDate=orderDate; order.dueDate=dueDate; order.deliveryStatus=delivery; order.notes=notes;
+      save(); render(); toast("Pedido atualizado ✓"); orderDetail(order.id);
+    }else{
+      var signalEl=document.getElementById("of-signal");
+      var signal=signalEl&&signalEl.value.trim()?parseMoney(signalEl.value):0;
+      if(signal===null) return fail("Confira o valor do sinal.");
+      if(signal>total) return fail("O sinal não pode ser maior que o valor total.");
+      var o={id:uid(),clientId:clientId,items:items,type:type,totalCents:total,
+        orderDate:orderDate,dueDate:dueDate,deliveryStatus:delivery,notes:notes,payments:[]};
+      if(signal>0) o.payments.push({id:uid(),date:orderDate,amountCents:signal,method:"pix"});
+      state.orders.push(o);
+      save(); closeSheet(); render(); toast("Pedido salvo ✓");
+    }
+  });
+}
+
+/* ---------- order detail ---------- */
+function orderDetail(id){
+  var o=orderById(id); if(!o) return;
+  var c=clientById(o.clientId);
+  var b=badgeOf(o);
+  var link=(c&&isOpen(o))?whatsLink(c,o):null;
+  var pays=o.payments.slice().sort(function(a,b2){ return a.date<b2.date?-1:1; });
+
+  var html=sheetHead(c?c.name:"Pedido", o.items)+
+    '<div class="flex" style="flex-wrap:wrap;gap:8px"><span class="badge '+b.cls+'">'+b.label+'</span>'+
+    '<span class="tag">'+(o.type==="encomenda"?"Encomenda":"Pronta entrega")+'</span>'+
+    '<span class="tag" style="background:var(--rose-soft);color:var(--rose-deep)">'+esc(DELIVERY[o.deliveryStatus]||"")+'</span></div>'+
+    '<div class="detail-amounts">'+
+      '<div class="box"><div class="k">Total</div><div class="v">'+brl(o.totalCents)+'</div></div>'+
+      '<div class="box"><div class="k">Já pagou</div><div class="v" style="color:var(--green)">'+brl(paidOf(o))+'</div></div>'+
+      '<div class="box"><div class="k">Falta</div><div class="v" style="color:'+(remainingOf(o)>0?"var(--red)":"var(--green)")+'">'+brl(remainingOf(o))+'</div></div>'+
+    '</div>'+
+    '<div class="meta" style="margin:0 0 4px"><span>Pedido em <b>'+fmtDate(o.orderDate)+'</b></span>'+
+    (o.dueDate?'<span>Pagar até <b>'+fmtDate(o.dueDate)+'</b></span>':'<span>Sem data combinada</span>')+
+    (c&&c.whatsapp?'<span>WhatsApp <b>'+esc(c.whatsapp)+'</b></span>':'')+'</div>'+
+    (o.notes?'<p class="hint" style="margin:8px 0 0">Obs.: '+esc(o.notes)+'</p>':'')+
+    '<div class="field"><label class="lbl" for="od-delivery">Situação da entrega</label>'+
+    '<select class="input" id="od-delivery">'+Object.keys(DELIVERY).map(function(k){
+      return '<option value="'+k+'"'+(o.deliveryStatus===k?" selected":"")+'>'+DELIVERY[k]+'</option>';
+    }).join("")+'</select></div>';
+
+  if(o.deliveryStatus!=="cancelado"&&remainingOf(o)>0){
+    html+='<div class="form-actions" style="margin-top:16px">'+
+      '<button class="btn btn-primary btn-block" type="button" id="od-pay">Registrar pagamento de '+brl(remainingOf(o))+'</button>'+
+      (link?'<a class="btn btn-whats btn-block" href="'+link+'" target="_blank" rel="noopener">Lembrar no WhatsApp</a>':'')+
+    '</div>';
+  }else if(o.deliveryStatus!=="cancelado"){
+    html+='<p style="text-align:center;color:var(--green);font-weight:900;margin:18px 0 0">Pedido pago por completo ✓</p>';
+  }
+
+  html+='<h2 class="section" style="margin-top:24px">Pagamentos</h2>';
+  if(pays.length===0){
+    html+='<p class="hint">Nenhum pagamento registrado ainda.</p>';
+  }else{
+    html+='<div>'+pays.map(function(p){
+      return '<div class="pay-row"><div class="grow"><b>'+brl(p.amountCents)+'</b> · '+esc(METHODS[p.method]||p.method)+
+        '<div class="row-sub">'+fmtDate(p.date)+'</div></div>'+
+        '<button class="btn btn-soft btn-small" type="button" data-edit-pay="'+p.id+'">Editar</button>'+
+        '<button class="icon-btn" type="button" data-del-pay="'+p.id+'" aria-label="Excluir pagamento" style="color:var(--red)">🗑</button></div>';
+    }).join("")+'</div>';
+  }
+
+  html+='<div class="actions-grid">'+
+    '<button class="btn btn-soft" type="button" id="od-edit">Editar pedido</button>'+
+    '<button class="btn btn-outline" type="button" data-close>Fechar</button></div>'+
+    '<div class="danger-zone"><button class="btn btn-danger btn-block" type="button" id="od-delete">Excluir pedido</button></div>';
+
+  openSheet(html);
+
+  document.getElementById("od-delivery").addEventListener("change",function(){
+    o.deliveryStatus=this.value; save(); render(); toast("Entrega: "+DELIVERY[o.deliveryStatus]); orderDetail(o.id);
+  });
+  var payBtn=document.getElementById("od-pay");
+  if(payBtn) payBtn.addEventListener("click",function(){ paymentForm(o,null); });
+  document.getElementById("od-edit").addEventListener("click",function(){ orderForm(o,null); });
+  document.getElementById("od-delete").addEventListener("click",function(){
+    confirmSheet("Excluir este pedido?","O pedido e todos os pagamentos dele serão apagados. Isso não tem volta.","Excluir pedido",function(){
+      state.orders=state.orders.filter(function(x){return x.id!==o.id;});
+      save(); render(); toast("Pedido excluído");
+    });
+  });
+  sheet.querySelectorAll("[data-edit-pay]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var p=o.payments.filter(function(x){return x.id===btn.dataset.editPay;})[0];
+      if(p) paymentForm(o,p);
+    });
+  });
+  sheet.querySelectorAll("[data-del-pay]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var p=o.payments.filter(function(x){return x.id===btn.dataset.delPay;})[0];
+      if(!p) return;
+      confirmSheet("Excluir pagamento?","O pagamento de "+brl(p.amountCents)+" de "+fmtDate(p.date)+" será apagado e o valor volta a ficar em aberto.","Excluir pagamento",function(){
+        o.payments=o.payments.filter(function(x){return x.id!==p.id;});
+        save(); render(); toast("Pagamento excluído"); orderDetail(o.id);
+      });
+    });
+  });
+}
+
+/* ---------- payment form ---------- */
+function paymentForm(order, payment){
+  var isEdit=!!payment;
+  var method=payment?payment.method:"pix";
+  var maxAllowed=remainingOf(order)+(payment?payment.amountCents:0);
+  var suggested=payment?payment.amountCents:remainingOf(order);
+  var c=clientById(order.clientId);
+
+  openSheet(sheetHead(isEdit?"Editar pagamento":"Registrar pagamento",
+    (c?c.name+" · ":"")+order.items+" · falta "+brl(remainingOf(order)))+
+  '<form id="pay-form" novalidate>'+
+    '<div class="field"><label class="lbl" for="pf-amount">Valor recebido</label>'+
+    '<div class="money-wrap"><span class="prefix">R$</span>'+
+    '<input class="input" id="pf-amount" type="text" inputmode="decimal" placeholder="0,00" value="'+moneyInputValue(suggested)+'"></div>'+
+    '<p class="hint" style="margin:6px 0 0">Já vem preenchido com o que falta. Se ela pagou só uma parte, apague e escreva o valor recebido.</p></div>'+
+    '<div class="field"><span class="lbl">Forma de pagamento</span><div class="seg methods" id="pf-method">'+
+      Object.keys(METHODS).map(function(k){
+        return '<button type="button" data-method="'+k+'" class="'+(method===k?"on":"")+'">'+METHODS[k]+'</button>';
+      }).join("")+
+    '</div></div>'+
+    '<div class="field"><label class="lbl" for="pf-date">Data do pagamento</label>'+
+    '<input class="input" id="pf-date" type="date" value="'+(payment?payment.date:todayStr())+'"></div>'+
+    '<div class="error" id="pf-error"></div>'+
+    '<div class="form-actions"><button class="btn btn-primary btn-block" type="submit">'+(isEdit?"Salvar alterações":"Confirmar pagamento")+'</button>'+
+    '<button class="btn btn-outline btn-block" type="button" id="pf-back">Voltar</button></div>'+
+  '</form>');
+
+  document.getElementById("pf-method").addEventListener("click",function(e){
+    var b=e.target.closest("[data-method]"); if(!b) return;
+    method=b.dataset.method;
+    this.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on",x===b); });
+  });
+  document.getElementById("pf-back").addEventListener("click",function(){ orderDetail(order.id); });
+  document.getElementById("pay-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var err=document.getElementById("pf-error");
+    var amount=parseMoney(document.getElementById("pf-amount").value);
+    var date=document.getElementById("pf-date").value||todayStr();
+    if(amount===null||amount<=0){ err.textContent="Informe o valor recebido."; err.classList.add("show"); return; }
+    if(amount>maxAllowed){ err.textContent="O valor é maior que o que falta ("+brl(maxAllowed)+"). Confira o valor."; err.classList.add("show"); return; }
+    if(isEdit){ payment.amountCents=amount; payment.method=method; payment.date=date; toast("Pagamento atualizado ✓"); }
+    else{ order.payments.push({id:uid(),date:date,amountCents:amount,method:method});
+      toast(remainingOf(order)===0?"Pedido quitado! 🎉":"Pagamento registrado ✓"); }
+    save(); render(); orderDetail(order.id);
+  });
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  var data=JSON.stringify({app:"controle-boticario-tatiele",version:1,exportedAt:new Date().toISOString(),clients:state.clients,orders:state.orders},null,2);
+  var blob=new Blob([data],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="controle-boticario-tatiele-"+todayStr()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  toast("Backup baixado ✓ Guarde o arquivo");
+}
+function normalizeImported(d){
+  if(!d||!Array.isArray(d.clients)||!Array.isArray(d.orders)) return null;
+  var clients=d.clients.filter(function(c){return c&&c.id&&c.name;}).map(function(c){
+    return {id:String(c.id),name:String(c.name),whatsapp:String(c.whatsapp||""),createdAt:String(c.createdAt||"")};
+  });
+  var ids={}; clients.forEach(function(c){ids[c.id]=1;});
+  var orders=d.orders.filter(function(o){return o&&o.id&&ids[o.clientId];}).map(function(o){
+    return {
+      id:String(o.id), clientId:String(o.clientId), items:String(o.items||"Pedido"),
+      type:o.type==="encomenda"?"encomenda":"pronta",
+      totalCents:Math.max(0,Math.round(Number(o.totalCents)||0)),
+      orderDate:String(o.orderDate||todayStr()), dueDate:String(o.dueDate||""),
+      deliveryStatus:DELIVERY[o.deliveryStatus]?o.deliveryStatus:"novo",
+      notes:String(o.notes||""),
+      payments:Array.isArray(o.payments)?o.payments.filter(function(p){return p&&Number(p.amountCents)>0;}).map(function(p){
+        return {id:String(p.id||uid()),date:String(p.date||todayStr()),
+          amountCents:Math.round(Number(p.amountCents)),
+          method:METHODS[p.method]?p.method:"outro"};
+      }):[]
+    };
+  });
+  return {version:1,clients:clients,orders:orders};
+}
+document.getElementById("import-file").addEventListener("change",function(){
+  var file=this.files&&this.files[0];
+  this.value="";
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var parsed=null;
+    try{ parsed=normalizeImported(JSON.parse(String(reader.result))); }catch(e){}
+    if(!parsed){ toast("Esse arquivo não é um backup válido."); return; }
+    pendingImport=parsed;
+    confirmSheet("Restaurar backup?",
+      "O arquivo tem "+parsed.clients.length+" clientes e "+parsed.orders.length+" pedidos. Restaurar substitui TODOS os dados atuais deste aparelho. Continuar?",
+      "Restaurar e substituir",
+      function(){
+        state=pendingImport; pendingImport=null;
+        selectedClientId=null; orderFilter="todos"; orderSearch=""; clientSearch="";
+        save(); tab="resumo"; render(); toast("Backup restaurado ✓");
+      });
+  };
+  reader.onerror=function(){ toast("Não consegui ler o arquivo."); };
+  reader.readAsText(file);
+});
+
+render();
+})();
+</script>
+</body>
+</html>
